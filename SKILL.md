@@ -1,0 +1,71 @@
+---
+name: wordpress-native-apis
+description: Use when writing or reviewing PHP for a WordPress plugin or theme, especially before building any custom implementation of something WordPress core already provides -- admin list tables, settings screens, options, caching, queries, scheduled jobs, file handling, email, REST endpoints, rewrite rules, roles/capabilities, and more. Prefer the native WordPress API over hand-rolled code.
+---
+
+# Prefer native WordPress APIs
+
+Use the WordPress core API before writing custom code. Core ships tested, secure, accessible, and i18n-ready implementations for most common tasks. Rolling your own duplicates work, misses edge cases, and breaks WordPress conventions other developers rely on.
+
+## Before building anything custom
+
+Stop and check whether core already covers it:
+
+1. Is there a core class, function, or API for this task? Search the relevant area (admin UI, HTTP, scheduling, options, queries, files).
+2. If yes, extend or call it. Do not reimplement it.
+3. If core covers it partially, extend the core class or filter its output rather than starting from scratch.
+4. Only write a fully custom implementation when core genuinely does not fit, and say so explicitly in the PR description.
+
+When in doubt, the answer is to use core.
+
+## The WP_List_Table case
+
+Any admin screen that lists records (logs, entries, reports, queue items) must extend `WP_List_Table`. Do not hand-roll table markup, pagination, sorting, bulk actions, search, or column toggles. `WP_List_Table` provides all of these and matches the rest of wp-admin.
+
+Wrong: a custom `<table>` with manual `LIMIT`/`OFFSET` pagination and custom query string handling.
+
+Right: a class extending `WP_List_Table` that implements `get_columns()`, `prepare_items()`, `column_default()`, and `get_sortable_columns()`, with pagination handled by `set_pagination_args()`.
+
+Caveat: core marks `WP_List_Table` as `@access private`, meaning its API can change between releases without a backward-compatibility guarantee. For plugins distributed to arbitrary sites, copy the class into the plugin (the approach core documentation recommends) rather than extending core's copy directly; for site-owned code, extending directly is fine, but re-check list screens after core upgrades.
+
+## Common reinventions and their native replacement
+
+| Task | Use this, not a custom build |
+| --- | --- |
+| Admin list tables with pagination/sorting/bulk actions | `WP_List_Table` |
+| Settings/options screens | Settings API: `register_setting`, `add_settings_section`, `add_settings_field` |
+| Reading/writing options | `get_option`, `update_option`, `delete_option` |
+| Caching expensive results | Transients: `get_transient`, `set_transient`; object cache: `wp_cache_*` |
+| Database queries on posts/terms/users | `WP_Query`, `get_posts`, `WP_Term_Query`, `WP_User_Query` |
+| Raw custom-table queries | `$wpdb->prepare` (never string-concatenate values) |
+| Schema creation/changes | `dbDelta` |
+| Outbound HTTP requests | `wp_remote_get`, `wp_remote_post`, `wp_remote_request` (not cURL) |
+| Scheduled/recurring jobs and background processing | Action Scheduler by default (`as_schedule_recurring_action` for cron-like cadence, `as_schedule_single_action( time(), ... )` for one-shot at-now jobs). Avoid `as_enqueue_async_action`: async actions show up in the AS admin with no scheduled time, which makes operator triage and replay harder. WP-Cron (`wp_schedule_event`, `wp_schedule_single_event`) only for light, low-stakes scheduling |
+| Reading/writing files | `WP_Filesystem` |
+| File uploads | `wp_handle_upload`, `media_handle_upload` |
+| Sending email | `wp_mail` |
+| AJAX endpoints | `wp_ajax_*` / `wp_ajax_nopriv_*` hooks |
+| New API endpoints | REST API: `register_rest_route` |
+| Custom URLs / routing | Rewrite API: `add_rewrite_rule`, `add_rewrite_endpoint` |
+| Pagination links on front end | `paginate_links` |
+| Error handling/passing | `WP_Error` |
+| Roles and capabilities | `add_role`, `add_cap`, `current_user_can` |
+| Date formatting/timezones | `wp_date`, `date_i18n`, `current_time` |
+| Enqueuing scripts/styles | `wp_enqueue_script` / `wp_enqueue_style` with dependencies and version |
+| Localizing strings | `__()`, `_e()`, `esc_html__`, `_n()` |
+| List/dropdown of users, categories, pages | `wp_dropdown_users`, `wp_dropdown_categories`, `wp_dropdown_pages` -- pages and HIERARCHICAL post types only: `wp_dropdown_pages` wraps `get_pages()`, which returns `false` for a non-hierarchical post type, so the `<select>` renders nothing at all. For a non-hierarchical CPT, use `get_posts()` plus a hand-built escaped `<select>` instead. Verified on WordPress 7.0; check the installed `get_pages()` source if working against a different core version. |
+| Metadata storage | `add_post_meta`, `update_user_meta`, `*_term_meta` |
+
+## Vetted libraries can beat core
+
+Native-first does not mean core-only. A widely adopted, well-maintained library is the right choice when it is genuinely more reliable or capable than the core equivalent for the task.
+
+Action Scheduler is the standard example. It ships with WooCommerce and many other plugins, runs jobs through a real queue with retries and an admin view, and does not depend on site traffic to fire the way WP-Cron does. Default to it for background and scheduled work, and fall back to WP-Cron only when the job is light and infrequent enough that Action Scheduler would be over-engineering.
+
+When reaching for a library over core, it should be one that is actively maintained, widely used, and already present or trivial to add. If it is not already in the project, adding it is a dependency change worth flagging for approval rather than pulling in silently. Note the choice and reason in the PR.
+
+## When custom is justified
+
+Custom code is acceptable when core has no equivalent, the core implementation cannot be extended to meet the requirement, or the core path carries a real performance or security cost for the specific case. In those cases, follow core conventions and naming, and note the reason in the PR.
+
+Do not write custom code to avoid reading core documentation. And never recall how core behaves from memory -- verify against the actual installed core source before relying on a claim about its behavior.
