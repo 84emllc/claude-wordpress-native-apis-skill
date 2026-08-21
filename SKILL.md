@@ -1,6 +1,6 @@
 ---
 name: wordpress-native-apis
-description: Use when writing or reviewing PHP for a WordPress plugin or theme, especially before building any custom implementation of something WordPress core already provides -- admin list tables, settings screens, options, caching, queries, scheduled jobs, file handling, email, REST endpoints, rewrite rules, roles/capabilities, and more. Also covers block themes: check core's block library before building a custom block. Prefer the native WordPress API over hand-rolled code.
+description: Use when writing or reviewing PHP for a WordPress plugin or theme, especially before building any custom implementation of something WordPress core already provides -- admin list tables, settings screens, options, caching, queries, scheduled jobs, file handling, email, REST endpoints, rewrite rules, roles/capabilities, and more. Also covers block themes, where core's block library gets checked before any custom block is built. Prefer the native WordPress API over hand-rolled code.
 ---
 
 # Prefer native WordPress APIs
