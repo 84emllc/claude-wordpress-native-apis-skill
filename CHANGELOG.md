@@ -22,7 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- `SKILL.md`: the `WP_List_Table` caveat claimed core marks the class `@access private`. Audited against an installed WordPress 7.1: that tag is not in `wp-admin/includes/class-wp-list-table.php`, although the tag is still used 602 times elsewhere in core, so the convention is alive and the class simply is not tagged. The caveat and its recommendation are unchanged; the cited mechanism is now what core actually does -- admin-only location, admin-only load, and instantiation through the underscore-prefixed `_get_list_table()`.
+- `SKILL.md`: the `WP_List_Table` caveat claimed core marks the class `@access private`. Audited against an installed WordPress 7.1: that tag is not in `wp-admin/includes/class-wp-list-table.php`, although the tag is still used in several hundred places across roughly 170 other core files, so the convention is alive and this class simply is not tagged. The caveat and its recommendation are unchanged; the cited mechanism is now what core actually does -- admin-only location, admin-only load, and instantiation through the underscore-prefixed `_get_list_table()`.
 - `SKILL.md`: invalid YAML in the frontmatter description. A colon followed by a space inside an unquoted plain scalar is a mapping indicator, so the entire frontmatter block failed to parse and the skill could not be discovered by `name` or `description`. The CI job was named "Lint and validate" but its only step was markdownlint, which strips frontmatter with a regex and never parses it, so the break passed CI cleanly.
 
 ## [0.1.0] - 2026-07-11
