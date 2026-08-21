@@ -22,7 +22,9 @@ When in doubt, the answer is to use core.
 
 This skill is about PHP APIs, but the identical failure happens one layer up, in block themes: a custom block gets built for something core already ships as a block. It is the more expensive version of the mistake, because a custom block also reimplements the accessibility, keyboard behaviour and editing experience that core maintains.
 
-Before building a custom block, read `wp-includes/blocks/` in the WordPress version the project actually runs. Core's block library grows every release, so a block added recently will not be in an agent's training data.
+Before building a custom block, read `wp-includes/blocks/` in the WordPress version the project actually runs. Core's block library grows every release, so a block added recently will not be in an agent's training data. WordPress 7.1 alone added `core/tabs` (with `core/tab-list`, `core/tab-panels` and `core/tab-panel`) and `core/playlist` (with `core/playlist-track`); 6.9 added `core/accordion`. Tabs and accordions are the two components most often rebuilt as custom blocks, and on current core both ship natively with the keyboard and ARIA behaviour already handled.
+
+The same goes for block supports: 7.1 added `states`, which generates scoped CSS from per-instance state styles declared in a block's own attributes, covering pseudo-states such as `:hover` and responsive states such as `@mobile`. The styling cascade is the other skill's territory, but check what core supports before hand-writing the stylesheet.
 
 A custom block is justified by behaviour or managed data core has no block for. It is never justified by styling, and never by preferring a different editing UI.
 
@@ -36,7 +38,7 @@ Wrong: a custom `<table>` with manual `LIMIT`/`OFFSET` pagination and custom que
 
 Right: a class extending `WP_List_Table` that implements `get_columns()`, `prepare_items()`, `column_default()`, and `get_sortable_columns()`, with pagination handled by `set_pagination_args()`.
 
-Caveat: core marks `WP_List_Table` as `@access private`, meaning its API can change between releases without a backward-compatibility guarantee. For plugins distributed to arbitrary sites, copy the class into the plugin (the approach core documentation recommends) rather than extending core's copy directly; for site-owned code, extending directly is fine, but re-check list screens after core upgrades.
+Caveat: core treats `WP_List_Table` as a private admin API, so it can change between releases without a backward-compatibility guarantee. Verify how the installed core marks it rather than assuming: as of WordPress 7.1 the class docblock in `wp-admin/includes/class-wp-list-table.php` carries no `@access private` tag, and the private signal is that the class ships under `wp-admin/includes/`, loads only in admin context, and is instantiated through the underscore-prefixed `_get_list_table()`. For plugins distributed to arbitrary sites, copy the class into the plugin (the approach core documentation recommends) rather than extending core's copy directly; for site-owned code, extending directly is fine, but re-check list screens after core upgrades.
 
 ## Common reinventions and their native replacement
 
@@ -63,8 +65,11 @@ Caveat: core marks `WP_List_Table` as `@access private`, meaning its API can cha
 | Date formatting/timezones | `wp_date`, `date_i18n`, `current_time` |
 | Enqueuing scripts/styles | `wp_enqueue_script` / `wp_enqueue_style` with dependencies and version |
 | Localizing strings | `__()`, `_e()`, `esc_html__`, `_n()` |
-| List/dropdown of users, categories, pages | `wp_dropdown_users`, `wp_dropdown_categories`, `wp_dropdown_pages` -- pages and HIERARCHICAL post types only: `wp_dropdown_pages` wraps `get_pages()`, which returns `false` for a non-hierarchical post type, so the `<select>` renders nothing at all. For a non-hierarchical CPT, use `get_posts()` plus a hand-built escaped `<select>` instead. Verified on WordPress 7.0; check the installed `get_pages()` source if working against a different core version. |
+| List/dropdown of users, categories, pages | `wp_dropdown_users`, `wp_dropdown_categories`, `wp_dropdown_pages` -- pages and HIERARCHICAL post types only: `wp_dropdown_pages` wraps `get_pages()`, which returns `false` for a non-hierarchical post type, so the `<select>` renders nothing at all. For a non-hierarchical CPT, use `get_posts()` plus a hand-built escaped `<select>` instead. Re-verified on WordPress 7.1, by source and at runtime; check the installed `get_pages()` source if working against a different core version. |
 | Metadata storage | `add_post_meta`, `update_user_meta`, `*_term_meta` |
+| Tooltips and toggletips | `wp_get_tooltip` (hover/focus) and `wp_get_toggletip` (click to reveal), both in `wp-includes/general-template.php`. They return the button and popover markup with the accessible label, unique id and ARIA wiring already handled. Added in WordPress 7.1. A hand-rolled tooltip is the classic case of reimplementing accessibility core maintains, so check the installed core version before writing one |
+| Detecting a sitemap request | `is_sitemap()`, added in WordPress 7.1, rather than pattern-matching `REQUEST_URI` for `sitemap.xml` |
+| Registering and rendering SVG icon sets | Icons API (`wp-includes/icons.php`): `wp_register_icon_collection`, `wp_register_icon`, `wp_get_icon`. Added in WordPress 7.1, so it postdates most agents' training data, and hand-rolled SVG sprite maps and inline icon helpers are the usual reinvention. Check the installed core version before relying on it |
 
 ## Vetted libraries can beat core
 

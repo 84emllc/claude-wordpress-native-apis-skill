@@ -15,6 +15,30 @@ REPO = pathlib.Path(__file__).resolve().parent.parent
 REQUIRED_KEYS = ("name", "description")
 SKILL_NAME = "wordpress-native-apis"
 
+
+class StrictLoader(yaml.SafeLoader):
+    """SafeLoader that rejects duplicate mapping keys.
+
+    PyYAML silently keeps the last value for a duplicated key, but js-yaml -- what
+    JS-based harnesses parse frontmatter with -- throws by default. Accepting a
+    duplicate here would pass CI and still fail to load downstream.
+    """
+
+
+def _no_duplicate_keys(loader, node, deep=False):
+    seen = set()
+    for key_node, _ in node.value:
+        key = loader.construct_object(key_node, deep=deep)
+        if key in seen:
+            raise yaml.YAMLError("duplicate key %r in mapping" % key)
+        seen.add(key)
+    return yaml.SafeLoader.construct_mapping(loader, node, deep=deep)
+
+
+StrictLoader.add_constructor(
+    yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, _no_duplicate_keys
+)
+
 errors = []
 
 
@@ -45,7 +69,7 @@ for path in sorted(REPO.rglob("*.md")):
         continue
 
     try:
-        data = yaml.safe_load(block)
+        data = yaml.load(block, Loader=StrictLoader)
     except yaml.YAMLError as exc:
         errors.append("%s: frontmatter is not valid YAML: %s" % (rel, str(exc).replace("\n", " ")))
         continue
