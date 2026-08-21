@@ -1,6 +1,6 @@
 ---
 name: wordpress-native-apis
-description: Use when writing or reviewing PHP for a WordPress plugin or theme, especially before building any custom implementation of something WordPress core already provides -- admin list tables, settings screens, options, caching, queries, scheduled jobs, file handling, email, REST endpoints, rewrite rules, roles/capabilities, and more. Prefer the native WordPress API over hand-rolled code.
+description: Use when writing or reviewing PHP for a WordPress plugin or theme, especially before building any custom implementation of something WordPress core already provides -- admin list tables, settings screens, options, caching, queries, scheduled jobs, file handling, email, REST endpoints, rewrite rules, roles/capabilities, and more. Also covers block themes: check core's block library before building a custom block. Prefer the native WordPress API over hand-rolled code.
 ---
 
 # Prefer native WordPress APIs
@@ -17,6 +17,16 @@ Stop and check whether core already covers it:
 4. Only write a fully custom implementation when core genuinely does not fit, and say so explicitly in the PR description.
 
 When in doubt, the answer is to use core.
+
+### The same rule applies to blocks
+
+This skill is about PHP APIs, but the identical failure happens one layer up, in block themes: a custom block gets built for something core already ships as a block. It is the more expensive version of the mistake, because a custom block also reimplements the accessibility, keyboard behaviour and editing experience that core maintains.
+
+Before building a custom block, read `wp-includes/blocks/` in the WordPress version the project actually runs. Core's block library grows every release, so a block added recently will not be in an agent's training data.
+
+A custom block is justified by behaviour or managed data core has no block for. It is never justified by styling, and never by preferring a different editing UI.
+
+The full decision model, block variation registration, and the rule that content is edited on the canvas rather than in Inspector fields, are in the `wordpress-7-blocks-patterns-best-practices` skill.
 
 ## The WP_List_Table case
 
@@ -62,7 +72,7 @@ Native-first does not mean core-only. A widely adopted, well-maintained library 
 
 Action Scheduler is the standard example. It ships with WooCommerce and many other plugins, runs jobs through a real queue with retries and an admin view, and does not depend on site traffic to fire the way WP-Cron does. Default to it for background and scheduled work, and fall back to WP-Cron only when the job is light and infrequent enough that Action Scheduler would be over-engineering.
 
-When reaching for a library over core, it should be one that is actively maintained, widely used, and already present or trivial to add. If it is not already in the project, adding it is a dependency change worth flagging for approval rather than pulling in silently. Note the choice and reason in the PR.
+When reaching for a library over core, it should be one that is actively maintained, widely used, and already present or trivial to add. If it is not already in the project, adding it is a dependency change: propose it and get approval rather than silently pulling it in. Note the choice and reason in the PR.
 
 ## When custom is justified
 
