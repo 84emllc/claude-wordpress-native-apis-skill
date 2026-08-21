@@ -12,6 +12,7 @@ Built by [84EM](https://84em.com) for use with Claude Code and other agent harne
 
 | Path | What it is | License |
 |------|------------|---------|
+| `scripts/validate-skill.py` | CI check: parses the frontmatter of every markdown file that declares it and asserts `SKILL.md` carries a usable `name` and `description` | MIT |
 | `SKILL.md` | The skill: the native-first decision process, the `WP_List_Table` case in depth, the block-theme corollary, a reinvention-to-native-API lookup table, and the vetted-library and custom-code exception rules | MIT |
 
 ## Install
