@@ -84,3 +84,12 @@ When reaching for a library over core, it should be one that is actively maintai
 Custom code is acceptable when core has no equivalent, the core implementation cannot be extended to meet the requirement, or the core path carries a real performance or security cost for the specific case. In those cases, follow core conventions and naming, and note the reason in the PR.
 
 Do not write custom code to avoid reading core documentation. And never recall how core behaves from memory -- verify against the actual installed core source before relying on a claim about its behavior.
+
+## Related skills
+
+Load these when they are installed:
+
+- `wordpress-7-blocks-patterns-best-practices`: core block, block variation, pattern or custom block.
+- `wp-plugin-development`: plugin structure, security and release.
+- `wp-rest-api`: details of registering and securing a route.
+- `wp-performance`: measuring before adding a cache or changing a query.
