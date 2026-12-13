@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `SKILL.md`: "Related skills", with pointers to the WordPress skills to load with this one, when they are installed.
+
 ## [0.2.0] - 2026-08-21
 
 ### Added
