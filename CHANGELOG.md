@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `SKILL.md`: "Related skills", with pointers to the WordPress skills to load with this one, when they are installed.
+- `SKILL.md`: rows for APIs added in WordPress 7.2: the Entity Fields and Entity Actions APIs, `wp_truncate_slug()` (replacing the deprecated `_truncate_post_slug()`, and still marked `@access private`), `wp_get_viewport_media_queries()`, the `rest_allowed_cors_methods` filter, and the core abilities reached through `show_in_abilities`.
 
 ## [0.2.0] - 2026-08-21
 
